@@ -1,21 +1,21 @@
-# Дорожная карта MVP
+# MVP roadmap
 
-Это план, не отчёт о готовности: клиента, релиза, работающего reference relay и проверенного runtime-профиля ещё нет. DoD включает документируемые контракты и реальные проверки; утверждения об успехе появляются только по их результатам.
+This is a plan, not a readiness report: there is no client, release, working reference relay, or verified runtime profile yet. The DoD includes documented contracts and real checks; claims of success are made only on the basis of their results.
 
-## Спринт 1: ключи, CLI и SQLite
+## Sprint 1: keys, CLI, and SQLite
 
-Go 1.22+, Ed25519, init, защита ключа, самодостаточный бинарник базовых функций, SQLite/WAL и миграции, `up` и локальный IPC. DoD: тесты генерации, ключевых ACL, защиты IPC, блокировки второго `up`, сохранения и восстановления БД; сборки без внешних библиотек для целевых ОС проверены в чистых средах. Платформы с неуспешными проверками не объявляются поддержанными.
+Go 1.22+, Ed25519, init, key protection, a self-contained binary for basic functions, SQLite/WAL and migrations, `up` and local IPC. DoD: generation, key ACL, IPC protection, second-`up` lock, DB save and recovery tests; builds without external libraries for the target OS are verified in clean environments. Platforms that fail verification are not declared supported.
 
-## Спринт 2: сеть и PoW
+## Sprint 2: network and PoW
 
-WSS relay и прямой peer по известному адресу и pinned TLS; SOCKS5-only, страницы, подписки, reconnect, PoW и строгий парсер. DoD: два независимых узла обмениваются событиями напрямую без relay и через relay; негативные тесты TLS, DNS/proxy bypass, NAT-недостижимости, переполнения и отказов. Опубликованы реальные положительные и отрицательные тест-векторы и проверены второй независимой реализацией. Замеры PoW на разных устройствах опубликованы как измерения, не гарантии. Обычная Nostr-совместимость не заявляется.
+WSS relay and direct peer by known address and pinned TLS; SOCKS5-only, pagination, subscriptions, reconnect, PoW, and strict parser. DoD: two independent nodes exchange events directly without a relay and through a relay; negative tests for TLS, DNS/proxy bypass, NAT unreachability, overflow, and rejections. Real positive and negative test vectors are published and verified by a second independent implementation. PoW measurements across devices are published as measurements, not guarantees. Ordinary Nostr compatibility is not claimed.
 
-## Спринт 3: публикация, линзы и хранение
+## Sprint 3: publish, lenses, and storage
 
-Пользовательская публикация kind 0–4, inspect, fork с parent и без него, поиск по id/автору, кэш и pin, круг доверия на один переход, block и отзыв утверждения. DoD: при отсутствии прямых контактов клиент предлагает `--raw`, block имеет приоритет, разбор неполной и переупорядоченной истории не выдаёт её за полную; проверены локальное сохранение, deadline, отмена, поздний OK и ошибки доставки, переход local feed/live, пагинация, одинаковые timestamp, вытеснение, pin и заполнение диска. `dep` не входит в MVP.
+User publishing of kind 0–4, inspect, fork with and without parent, id/author search, cache and pin, one-hop circle of trust, block and assertion revocation. DoD: with no direct contacts the client offers `--raw`, block has priority, parsing of incomplete and reordered history does not pass it off as complete; verified are local save, deadline, cancellation, late OK and delivery errors, the local feed/live transition, pagination, identical timestamps, eviction, pin, and a full disk. `dep` is out of the MVP.
 
-## Спринт 4: запуск и три маяка
+## Sprint 4: execution and the three beacons
 
-Linux-first rootless OCI, fail-closed, проверенные конкретные разрешения и `pipe`, кроссплатформенные сборки базового клиента. До объявления DoD: подготовлены подписанный образ и инструкция оператора; испытаны защита объектов от ссылок и гонок, фильтрация сети и отсутствие обхода SOCKS5, привязка immutable image, отсутствие host FS/окружения/сети по умолчанию, IPC, stdin/TTY, недоверенный вывод, сбои и восстановление, согласия, ACL, ресурсные ограничения и недоступный runtime. С двух независимых узлов выполнены три маяка — сигнал, реальный обмен двух скриптов в отдельных песочницах и пользовательская публикация запроса; проверен вывод и exit status. Результаты испытаний публикуются с окружением и ограничениями. `run` на Windows/macOS не заявляется без отдельной проверки.
+Linux-first rootless OCI, fail-closed, verified concrete permissions and `pipe`, cross-platform builds of the base client. Before declaring DoD: a signed image and an operator instruction are prepared; tested are protection of objects from links and races, network filtering and the absence of SOCKS5 bypass, binding of the immutable image, absence of host FS/environment/network by default, IPC, stdin/TTY, untrusted output, failures and recovery, consents, ACL, resource limits, and an unavailable runtime. From two independent nodes the three beacons are performed — signal, real exchange of two scripts in separate sandboxes, and user publication of a request; output and exit status are checked. Test results are published with environment and limits. `run` on Windows/macOS is not claimed without separate verification.
 
-До заморозки изменение черновика фиксируется и согласованно отражается в спецификации, примерах и векторах; после заморозки несовместимые изменения требуют нового профиля и миграционной стратегии. Релиз не считается безопасным только потому, что документация написана.
+Before freeze, a draft change is recorded and consistently reflected in the spec, examples, and vectors; after freeze, an incompatible change requires a new profile and migration strategy. A release is not considered safe only because the documentation is written.

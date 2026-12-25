@@ -1,20 +1,20 @@
-# Genesis и три маяка — целевой сценарий
+# Genesis and the three beacons — target scenario
 
-В репозитории ещё нет реализации клиента, релиза, развёрнутого relay или проверенного образа. Команды и манифесты ниже — спецификация будущего пользовательского сценария, **не результаты испытаний**. Запуск скриптов требует подготовленного Linux, rootless OCI runtime и локального образа согласно [песочнице](04-sandbox-security.md); ни один digest пока не опубликован.
+The repository does not yet have a client implementation, a release, a deployed relay, or a verified image. The commands and manifests below are a specification of a future user scenario, **not test results**. Running scripts requires a prepared Linux, a rootless OCI runtime, and a local image according to the [sandbox](04-sandbox-security.md); no digest has been published yet.
 
-## Подготовка и цифровая гигиена
+## Preparation and digital hygiene
 
-Отделите публичные ключи и учётные записи от личных. Учитывайте корреляцию времени, метаданные и логи relay/прокси: полная анонимность не гарантируется. Перед публикацией проверьте Git-историю, имена, email, секреты, пути и метаданные вложений. `git archive` создаёт экспорт без `.git`, но не очищает уже опубликованную историю; утёкший секрет нужно заменить. После появления реализации пример сборки `go build -trimpath -o void ./cmd/void` уменьшает раскрытие путей, но сам по себе не доказывает воспроизводимость. Независимо проверяйте подписи релизов и checksum.
+Separate public keys and accounts from personal ones. Take into account time correlation, metadata, and relay/proxy logs: full anonymity is not guaranteed. Before publishing, check Git history, names, email, secrets, paths, and attachment metadata. `git archive` creates an export without `.git` but does not clean up already published history; a leaked secret must be replaced. Once an implementation exists, the example build `go build -trimpath -o void ./cmd/void` reduces path disclosure but by itself does not prove reproducibility. Verify release signatures and checksums independently.
 
-## Узлы и relay
+## Nodes and relays
 
-Режим relay планируется в том же бинарнике: оператор задаёт `XDG_DATA_HOME` для отдельного каталога состояния на Linux, выполняет `void init`, в созданном `config.json` задаёт `network_mode` как `direct`, а `cache_max_bytes` и `cache_ttl_seconds` как положительные целые значения по [справке CLI](05-cli-reference.md#инициализация-и-сеть), затем запускает `void up --listen <host:port> --tls-cert <path> --tls-key <path>` на доступном узле. Команду с угловыми скобками не копируют буквально: нужно подставить адрес и пути. Оператор обеспечивает TLS, проверку сертификата, доступность порта, резервные копии и мониторинг диска. Путь WebSocket `/voidnet`. Это тот же прямой peer/relay профиль, а не обычный Nostr relay. Получатель самостоятельно проверяет переданные адрес и fingerprint. Альтернативно используется совместимый WSS relay с проверенным сертификатом. Доступного reference relay сегодня нет, работоспособность процедуры не испытана.
+Relay mode is planned in the same binary: the operator sets `XDG_DATA_HOME` for a separate state directory on Linux, runs `void init`, in the created `config.json` sets `network_mode` to `direct`, and sets `cache_max_bytes` and `cache_ttl_seconds` to positive integers according to the [CLI reference](05-cli-reference.md#initialization-and-network), then runs `void up --listen <host:port> --tls-cert <path> --tls-key <path>` on a reachable node. The command with angle brackets is not copied literally: the address and paths must be substituted. The operator provides TLS, certificate verification, port availability, backups, and disk monitoring. The WebSocket path is `/voidnet`. This is the same direct peer/relay profile, not an ordinary Nostr relay. The recipient independently verifies the provided address and fingerprint. Alternatively, a compatible WSS relay with a verified certificate is used. There is no available reference relay today, and the procedure has not been tested for operability.
 
-Создатель и второй пользователь отдельно выполняют `void init`, настраивают один совместимый relay либо достижимый прямой peer с pin и запускают `void up` каждый в своём терминале. Дальнейшие команды выполняются в отдельных терминалах соответствующих узлов. Узлы используют обычные ключи и правила, специальные права создателя отсутствуют. SOCKS5-only не открывает входящий порт и не обходит прокси.
+The creator and a second user each run `void init` separately, configure one compatible relay or a reachable direct peer with a pin, and run `void up`, each in their own terminal. The following commands are run in separate terminals of the respective nodes. The nodes use ordinary keys and rules, the creator has no special rights. SOCKS5-only does not open an incoming port and does not bypass the proxy.
 
-## Профиль: без выдуманных адресов
+## Profile: no invented addresses
 
-На узле создателя сохраните `profile.json`:
+On the creator's node, save `profile.json`:
 
 ```json
 {"name":"Genesis","wallets":{}}
@@ -24,34 +24,34 @@
 void profile publish profile.json
 ```
 
-Проверенных адресов создатель не предоставил. Пустой `wallets` означает отсутствие реквизитов, а не пустой адрес для оплаты; когда владелец предоставит проверенные адреса, их можно будет опубликовать отдельным событием kind 0 и обновить справку. Профиль не имеет сетевых привилегий.
+The creator has not provided verified addresses. An empty `wallets` means the absence of payment details, not an empty address for payment; when the owner provides verified addresses, they can be published as a separate kind 0 event and the reference updated. The profile has no network privileges.
 
-## Маяк 1: общий сигнал
+## Beacon 1: a shared signal
 
-На узле создателя:
+On the creator's node:
 
 ```sh
 printf 'Общий костёр VoidNet: кто на связи?\n' > beacon.txt
 void publish beacon.txt --tag genesis
 ```
 
-На втором узле `void feed --raw --tag genesis` должен показать доступный сигнал; остановить просмотр можно Ctrl-C. Без `--raw` по умолчанию работает круг доверия, и до добавления контактов лента может не показывать автора. Это не доказывает, что сеть пуста.
+On the second node, `void feed --raw --tag genesis` must show the available signal; viewing can be stopped with Ctrl-C. Without `--raw` the trust circle operates by default, and before contacts are added the feed may not show the author. This does not prove that the network is empty.
 
-## Маяк 2: два независимых скрипта
+## Beacon 2: two independent scripts
 
-Создайте `producer.json`:
+Create `producer.json`:
 
 ```json
 {"name":"producer","runtime":"oci","entry":["/bin/sh","/work/producer.sh"],"files":[{"path":"producer.sh","text":"printf 'hello voidnet\\n'\n"}],"permissions":["ipc"]}
 ```
 
-Создайте `consumer.json`:
+Create `consumer.json`:
 
 ```json
 {"name":"consumer","runtime":"oci","entry":["/bin/sh","/work/consumer.sh"],"files":[{"path":"consumer.sh","text":"while IFS= read -r line; do printf 'received: %s\\n' \"$line\"; done\n"}],"permissions":["ipc"]}
 ```
 
-На узле создателя, в POSIX shell, опубликуйте и передайте id второму участнику по доверенному каналу:
+On the creator's node, in a POSIX shell, publish and hand the ids to the second participant via a trusted channel:
 
 ```sh
 producer=$(void publish producer.json --tag genesis --id-only) || exit 1
@@ -59,7 +59,7 @@ consumer=$(void publish consumer.json --tag genesis --id-only) || exit 1
 printf 'producer=%s\nconsumer=%s\n' "$producer" "$consumer"
 ```
 
-На втором узле вставьте полученные шестнадцатеричные id вместо значений переменных, затем выполните:
+On the second node, insert the received hexadecimal ids in place of the variable values, then run:
 
 ```sh
 producer='ВСТАВЬТЕ_ID_PRODUCER'
@@ -69,15 +69,15 @@ void inspect "$consumer" || exit 1
 void pipe "$producer" "$consumer"
 ```
 
-Клиент должен получить отсутствующие события по id, показать авторов и код, запросить отдельное согласие для обоих запусков и канала, создать две отдельные песочницы и ограниченный канал stdout → stdin. Если автор вне круга, требуется дополнительное подтверждение; локально заблокированный автор не запускается. Целевой вывод потребителя: `received: hello voidnet`. Проверяйте оба exit status. При отказе пользователя, ошибке подготовки, разрыве или лимите оба экземпляра останавливаются; обычный хостовый процесс не запускается. Это ожидаемое поведение для будущей реализации, не подтверждённый тест.
+The client must obtain the missing events by id, show the authors and the code, request separate consent for both runs and the channel, create two separate sandboxes, and a bounded stdout → stdin channel. If the author is outside the circle, an additional confirmation is required; a locally blocked author is not run. The target output of the consumer is `received: hello voidnet`. Check both exit statuses. On user refusal, a preparation error, a break, or a limit, both instances are stopped; no ordinary host process is started. This is expected behavior for a future implementation, not a confirmed test.
 
-## Маяк 3: запрос дефицита
+## Beacon 3: request for a scarce tool
 
-На узле создателя:
+On the creator's node:
 
 ```sh
 printf 'Нужен открытый инструмент локального поиска по тегам и авторам.\n' > request.txt
 void request publish request.txt --tag genesis
 ```
 
-Второй пользователь явно открывает `void feed --raw --tag genesis` или доверяет автору и использует обычный `void feed --tag genesis`. Он должен увидеть kind 3, если соответствующее событие доступно у подключённого peer/relay. Вознаграждение и его условия не подразумеваются протоколом. Полнота доставки и длительность хранения не гарантируются.
+The second user explicitly opens `void feed --raw --tag genesis` or trusts the author and uses the ordinary `void feed --tag genesis`. He must see the kind 3 event, if the corresponding event is available from a connected peer/relay. A reward and its terms are not implied by the protocol. Completeness of delivery and storage duration are not guaranteed.
