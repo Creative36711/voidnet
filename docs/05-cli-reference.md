@@ -6,7 +6,7 @@ The client is not implemented yet. All examples are targets, not test results. `
 
 `void init` creates the key, configuration, and DB without overwriting existing state; interrupted initialization and stale IPC are handled according to the [architecture](02-architecture.md#processes-and-local-ipc). Directory: `$XDG_DATA_HOME/voidnet`, otherwise `~/.local/share/voidnet` on Unix; `%LOCALAPPDATA%\VoidNet` on Windows. The directory and local IPC are protected as in the [architecture](02-architecture.md#processes-and-local-ipc).
 
-Example `config.json` (the addresses and fingerprint are demonstrative and are not an available bootstrap):
+Example `config.json` (the addresses and fingerprint are for demonstration only and are not an available bootstrap):
 
 ```json
 {"relays":["wss://relay.example.org/voidnet"],"peers":[{"url":"wss://peer.example.org:7443/voidnet","tls_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],"network_mode":"socks5-only","socks5":"127.0.0.1:9050","min_pow":16,"cache_max_bytes":536870912,"cache_ttl_seconds":2592000,"oci_image_digest":""}
