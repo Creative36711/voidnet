@@ -1,6 +1,6 @@
-# Реквизиты автором не предоставлены. Не добавлять непроверенные адреса.
-# GitHub использует .github/FUNDING.yml; прямые криптоадреса не являются
-# поддерживаемыми полями GitHub Sponsors. Это информационный файл проекта.
+# Addresses not provided by the author. Do not add unverified addresses.
+# GitHub uses .github/FUNDING.yml; raw crypto addresses are not supported
+# GitHub Sponsors fields. This is an informational project file.
 wallets:
   usdt_trc20: null
   usdt_ton: null
