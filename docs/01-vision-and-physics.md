@@ -4,7 +4,7 @@ VoidNet aims to eliminate a single "God button": the protocol's author joins as 
 
 ## Six laws
 
-1. **No single center.** Nodes communicate directly and through independent WSS relays; SOCKS5 is available as a local setting. The MVP direct path requires a pre-shared reachable address, with no promise of NAT or censorship traversal.
+1. **No single center.** Nodes communicate directly and through independent WSS relays; SOCKS5 is available as a local setting. The MVP direct path requires a pre-shared reachable address, with no promise of bypassing NAT or network blocks.
 2. **Data separate from interfaces.** Verified events may be displayed by different clients and lenses. The open raw feed is chosen explicitly; by default the local circle-of-trust lens applies. Data availability depends on the nodes storing it.
 3. **No global names.** An author is identified by pubkey; an event is identified by the SHA-256 id of the signed content. Profile names and address books are local conveniences, not proof of identity.
 4. **Computational cost of publication.** The author performs PoW before signing. This raises the cost of mass publishing but does not eliminate spam. The ~0.5–1 s target from the concept needs measurement across devices and is not a guarantee.
